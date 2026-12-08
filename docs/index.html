@@ -198,8 +198,11 @@ pre { background: #0B0B0C; color: #E9E9E9; font: 500 13px/1.55 var(--mono); padd
   function words(n) { return String(n); }
   function joinLetters(l) { return l.length === 2 ? l.join(" と ") : l.join(", "); }
   function roleLine(b) {
-    var parts = b.name.replace("Claude Certified ", "").split(" - ");
-    return parts.join(" · ");
+    var roles = {"ccao-f":"アソシエイト · 基礎","ccdv-f":"デベロッパー · 基礎","ccdv-p":"デベロッパー · プロフェッショナル","cca-f":"アーキテクト · 基礎","ccar-p":"アーキテクト · プロフェッショナル"};
+    return roles[b.id] || b.name;
+  }
+  function displayName(b) {
+    return "Claude認定 " + roleLine(b).replace(" · ", "（") + "）";
   }
   function clock(ms) {
     var s = Math.max(0, Math.round(ms / 1000));
@@ -247,7 +250,7 @@ pre { background: #0B0B0C; color: #E9E9E9; font: 500 13px/1.55 var(--mono); padd
     return '<article class="card">' +
       '<div class="cover" aria-hidden="true"><b>' + esc(b.code) + '</b><span>' + esc(roleLine(b)) + '</span></div>' +
       '<div class="card-body">' +
-        '<h2>' + esc(b.name) + '</h2>' +
+        '<h2>' + esc(displayName(b)) + '</h2>' +
         '<p class="meta">' + b.questions.length + '問 · ' + b.domains.length + '分野 · 制限時間 ' + b.minutes + '分</p>' +
         (best ? '<p class="best">最高得点：' + best.correct + ' / ' + best.total + '</p>' : '') +
         '<div class="row">' +
@@ -268,7 +271,7 @@ pre { background: #0B0B0C; color: #E9E9E9; font: 500 13px/1.55 var(--mono); padd
     app.innerHTML = '<div class="narrow">' +
       '<div class="card" style="margin-top:16px"><div class="cover" aria-hidden="true"><b>' + esc(b.code) + '</b><span>' + esc(roleLine(b)) + '</span></div></div>' +
       '<h1>' + esc(b.code) + ' 練習問題</h1>' +
-      '<p class="lead">' + b.questions.length + '問：' + esc(b.name) + '。公式の出題比率に沿った ' + b.domains.length + ' 分野を収録。 ' +
+      '<p class="lead">' + b.questions.length + '問：' + esc(displayName(b)) + '。公式の出題比率に沿った ' + b.domains.length + ' 分野を収録。 ' +
       multi + '問は複数選択式です。すべて正しく選んだ場合のみ正解となります。</p>' +
       (best ? '<p class="best">これまでの最高得点：' + best.correct + ' / ' + best.total + '</p>' : '') +
       '<div class="row">' +
